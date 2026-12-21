@@ -1,0 +1,13 @@
+{
+  "name": "daily-quotes-library",
+  "version": "1.0.0",
+  "description": "명언 DB 기반 분류별·키워드별 검색 및 매일 새로운 명언 앱 (한 문장 서재)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:web": "node build-web.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

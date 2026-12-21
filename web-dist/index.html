@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한 문장 서재 · 매일 새로운 명언</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <button class="brand" id="brandHomeBtn" type="button" aria-label="오늘의 명언으로 이동">
+          <span class="brand-mark" aria-hidden="true">句</span>
+          <span class="brand-text">
+            <span class="brand-title">한 문장 서재</span>
+            <span class="brand-sub" id="headerStats">명언 아카이브</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="주요 메뉴">
+          <button class="nav-btn active" data-tab="daily" type="button">오늘의 명언</button>
+          <button class="nav-btn" data-tab="explore" type="button">탐색 · 검색</button>
+          <button class="nav-btn" data-tab="categories" type="button">분류 · 저자</button>
+          <button class="nav-btn" data-tab="bookmarks" type="button">
+            내 서재 <span class="badge-count" id="bookmarkBadge">0</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <a class="zip-download-btn hidden" id="downloadWebZipBtn" href="/api/download-web-zip" download="한문장서재_웹배포용.zip" title="Netlify·Cloudflare·GitHub Pages 등에 바로 올릴 수 있는 웹 배포용 ZIP 다운로드">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>웹 배포 ZIP</span>
+          </a>
+          <button class="icon-btn" id="quickSearchBtn" type="button" title="빠른 검색 (단축키 /)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="kbd-hint">/</span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" type="button" title="라이트/다크 모드 전환" aria-label="테마 전환">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ===============================================================
+           VIEW 1: DAILY QUOTE (오늘의 명언)
+      ================================================================ -->
+      <section class="view-section active" id="view-daily" aria-label="오늘의 명언">
+        <div class="daily-topbar">
+          <div class="daily-date-meta">
+            <span class="daily-pill" id="dailyLabelPill">오늘의 명언</span>
+            <h1 class="daily-date-heading" id="dailyDateHeading">불러오는 중…</h1>
+            <span class="daily-countdown" id="dailyCountdown" title="매일 자정에 새로운 명언으로 바뀝니다"></span>
+          </div>
+          <div class="daily-theme-picker">
+            <label for="dailyCategorySelect" class="sr-only">오늘의 명언 주제 선택</label>
+            <select id="dailyCategorySelect" class="select-pill" title="주제별 오늘의 명언">
+              <option value="">전체 주제 · 오늘의 명언</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Hero Quote Card -->
+        <article class="hero-card" id="heroQuoteCard">
+          <div class="hero-ornament" aria-hidden="true">“</div>
+          <div class="hero-breadcrumb" id="heroBreadcrumb"></div>
+          <blockquote class="hero-quote" id="heroQuoteText">명언을 불러오는 중입니다…</blockquote>
+          <p class="hero-quote-en hidden" id="heroQuoteEn"></p>
+          <div class="hero-author-row">
+            <span class="hero-dash" aria-hidden="true">—</span>
+            <button class="hero-author-btn" id="heroAuthorBtn" type="button"></button>
+          </div>
+          <div class="hero-explanation hidden" id="heroExplanation"></div>
+          <div class="hero-tags" id="heroTags"></div>
+
+          <div class="hero-actions">
+            <div class="hero-date-controls">
+              <button class="btn btn-ghost" id="prevDayBtn" type="button" title="이전 날짜 명언">← 어제</button>
+              <label class="date-input-wrap" title="날짜 선택">
+                <input type="date" id="dailyDateInput" class="date-input" />
+              </label>
+              <button class="btn btn-ghost" id="todayDayBtn" type="button">오늘</button>
+              <button class="btn btn-ghost" id="nextDayBtn" type="button" title="다음 날짜 명언">내일 →</button>
+            </div>
+            <div class="hero-utility-controls">
+              <button class="btn btn-primary" id="heroRandomBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                다른 명언 뽑기
+              </button>
+              <button class="btn btn-secondary" id="heroCopyBtn" type="button">복사</button>
+              <button class="btn btn-secondary" id="heroImageBtn" type="button">카드 이미지</button>
+              <button class="btn btn-secondary" id="heroBookmarkBtn" type="button">저장</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7-Day Daily Calendar Strip -->
+        <section class="home-block">
+          <div class="block-header">
+            <h2 class="block-title">날짜별 명언 캘린더</h2>
+            <span class="block-sub">날짜를 선택하면 그날의 명언을 언제든 다시 만날 수 있습니다</span>
+          </div>
+          <div class="calendar-strip" id="dailyCalendarStrip"></div>
+        </section>
+
+        <!-- Quick Category Grid -->
+        <section class="home-block">
+          <div class="block-header">
+            <h2 class="block-title">대분류별 명언 탐색</h2>
+            <button class="link-btn" id="seeAllCategoriesBtn" type="button">전체 분류 트리 보기 →</button>
+          </div>
+          <div class="c1-grid" id="homeCategoryGrid"></div>
+        </section>
+
+        <!-- Popular Keywords -->
+        <section class="home-block">
+          <div class="block-header">
+            <h2 class="block-title">인기 키워드로 바로 찾기</h2>
+            <button class="link-btn" id="goExploreBtn" type="button">상세 검색으로 이동 →</button>
+          </div>
+          <div class="tag-cloud" id="homeTagCloud"></div>
+        </section>
+      </section>
+
+      <!-- ===============================================================
+           VIEW 2: EXPLORE & SEARCH (탐색 · 검색)
+      ================================================================ -->
+      <section class="view-section" id="view-explore" aria-label="명언 탐색 및 검색">
+        <div class="search-panel">
+          <div class="search-bar-row">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="키워드, 문장, 저자, 영문, 태그로 검색 (예: 행복 용기, 괴테, love)…"
+                autocomplete="off"
+              />
+              <button class="clear-input-btn hidden" id="clearSearchBtn" type="button" aria-label="검색어 지우기">×</button>
+            </div>
+            <button class="btn btn-primary" id="searchSubmitBtn" type="button">검색</button>
+            <button class="btn btn-secondary" id="exploreRandomBtn" type="button" title="현재 필터 조건에서 랜덤 추천">랜덤 추천</button>
+          </div>
+
+          <!-- Cascading 3-Level Categories -->
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label for="filterC1">대분류</label>
+              <select id="filterC1" class="select-input">
+                <option value="">전체 대분류</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="filterC2">중분류</label>
+              <select id="filterC2" class="select-input" disabled>
+                <option value="">전체 중분류</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="filterC3">소분류</label>
+              <select id="filterC3" class="select-input" disabled>
+                <option value="">전체 소분류</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="filterSort">정렬</label>
+              <select id="filterSort" class="select-input">
+                <option value="default">기본순</option>
+                <option value="short">짧은 문장순</option>
+                <option value="long">긴 문장순</option>
+                <option value="author">저자 가나다순</option>
+                <option value="random">무작위 섞기</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Type & Feature Toggles -->
+          <div class="filter-toggles-row">
+            <div class="segmented-control" role="group" aria-label="콘텐츠 유형">
+              <button class="seg-btn active" data-type="" type="button">전체</button>
+              <button class="seg-btn" data-type="명언" type="button">명언</button>
+              <button class="seg-btn" data-type="좋은 글" type="button">좋은 글</button>
+            </div>
+
+            <div class="check-pills">
+              <label class="check-pill">
+                <input type="checkbox" id="filterHasEn" />
+                <span>영문 원문 포함</span>
+              </label>
+              <label class="check-pill">
+                <input type="checkbox" id="filterHasExpl" />
+                <span>해설 포함</span>
+              </label>
+            </div>
+
+            <button class="btn btn-ghost btn-sm" id="resetFiltersBtn" type="button">필터 초기화</button>
+          </div>
+
+          <!-- Active Filter Chips -->
+          <div class="active-filters hidden" id="activeFiltersBar"></div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="results-meta-row">
+          <p class="results-count" id="resultsCountText">전체 명언을 불러오는 중…</p>
+          <div class="quick-tags-inline" id="exploreQuickTags"></div>
+        </div>
+
+        <!-- Quote Cards Grid -->
+        <div class="quotes-grid" id="quotesGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="exploreEmptyState">
+          <div class="empty-icon">📖</div>
+          <h3>조건에 맞는 명언을 찾지 못했습니다</h3>
+          <p>다른 키워드를 입력하거나 분류 필터를 넓혀서 다시 검색해 보세요.</p>
+          <button class="btn btn-primary" id="emptyResetBtn" type="button">모든 필터 초기화</button>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="pagination" id="paginationBar" aria-label="페이지 이동"></nav>
+      </section>
+
+      <!-- ===============================================================
+           VIEW 3: CATEGORIES & AUTHORS (분류 · 저자)
+      ================================================================ -->
+      <section class="view-section" id="view-categories" aria-label="분류별 및 저자별 탐색">
+        <div class="section-intro">
+          <div>
+            <h1 class="page-title">분류 체계 · 저자 서가</h1>
+            <p class="page-desc" id="taxonomyDesc">대분류 · 중분류 · 소분류 3단계 분류 체계로 원하는 주제의 명언을 탐색하세요.</p>
+          </div>
+          <div class="inline-filter-box">
+            <input type="search" id="categoryFilterInput" class="search-input compact" placeholder="분류명·키워드 빠른 필터…" />
+          </div>
+        </div>
+
+        <div class="taxonomy-layout">
+          <aside class="taxonomy-sidebar" id="taxonomySidebar" aria-label="대분류 목록"></aside>
+          <div class="taxonomy-detail" id="taxonomyDetail"></div>
+        </div>
+
+        <section class="home-block authors-block">
+          <div class="block-header">
+            <h2 class="block-title">저자별 명언 찾기</h2>
+            <div class="inline-filter-box">
+              <input type="search" id="authorSearchInput" class="search-input compact" placeholder="저자 이름 검색 (예: 괴테, 공자, 세네카)…" />
+            </div>
+          </div>
+          <div class="authors-grid" id="authorsGrid"></div>
+        </section>
+      </section>
+
+      <!-- ===============================================================
+           VIEW 4: MY LIBRARY / BOOKMARKS (내 서재)
+      ================================================================ -->
+      <section class="view-section" id="view-bookmarks" aria-label="저장한 명언">
+        <div class="section-intro">
+          <div>
+            <h1 class="page-title">내 서재</h1>
+            <p class="page-desc">마음에 담은 명언과 나만의 한 줄 메모가 자동으로 보관됩니다.</p>
+          </div>
+          <div class="library-actions">
+            <button class="btn btn-secondary" id="exportBookmarksBtn" type="button">텍스트(.txt) 내보내기</button>
+          </div>
+        </div>
+
+        <div class="bookmarks-list" id="bookmarksList"></div>
+
+        <div class="empty-state hidden" id="bookmarksEmptyState">
+          <div class="empty-icon">🔖</div>
+          <h3>아직 저장한 명언이 없습니다</h3>
+          <p>마음에 드는 명언의 <strong>저장</strong> 버튼을 눌러 나만의 명언 서재를 채워 보세요.</p>
+          <button class="btn btn-primary" id="bookmarksGoExploreBtn" type="button">명언 둘러보기</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>한 문장 서재 · 로컬 SQLite DB 기반 명언 앱</span>
+        <span id="footerStats"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===============================================================
+       DETAIL MODAL
+  ================================================================ -->
+  <div class="modal-backdrop hidden" id="quoteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-breadcrumb" id="modalBreadcrumb"></div>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <h2 class="modal-essay-title hidden" id="modalTitle"></h2>
+        <blockquote class="modal-quote" id="modalQuoteText"></blockquote>
+        <p class="modal-quote-en hidden" id="modalQuoteEn"></p>
+        <div class="modal-author-row">
+          <span class="hero-dash">—</span>
+          <button class="hero-author-btn" id="modalAuthorBtn" type="button"></button>
+          <span class="type-badge" id="modalTypeBadge"></span>
+        </div>
+        <div class="modal-explanation hidden" id="modalExplanation"></div>
+        <div class="modal-tags" id="modalTags"></div>
+
+        <!-- Personal Memo -->
+        <div class="memo-box">
+          <label for="modalMemoInput" class="memo-label">나의 한 줄 메모 (저장 시 함께 기록됩니다)</label>
+          <div class="memo-input-row">
+            <textarea id="modalMemoInput" class="memo-textarea" rows="2" placeholder="이 문장을 읽고 떠오른 생각을 남겨 보세요…"></textarea>
+            <button class="btn btn-primary" id="modalSaveMemoBtn" type="button">메모 저장</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="modalCopyBtn" type="button">문장 복사</button>
+          <button class="btn btn-secondary" id="modalImageBtn" type="button">이미지 카드 저장</button>
+          <button class="btn btn-secondary" id="modalBookmarkBtn" type="button">저장</button>
+        </div>
+
+        <!-- Related Quotes -->
+        <div class="related-section hidden" id="modalRelatedSection">
+          <h3 class="related-title">함께 읽으면 좋은 명언</h3>
+          <div class="related-list" id="modalRelatedList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./static-api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
